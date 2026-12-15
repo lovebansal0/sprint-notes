@@ -215,7 +215,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
 <div class="wrap">
   <header class="mast">
     <div class="mast-id">
-      <p class="eyebrow">12 Dec 2026 to 7 Feb 2027 · 8 hours a day · target 40 to 50L and above</p>
+      <p class="eyebrow">16 Dec 2026 to 14 Feb 2027 · 8 hours a day · target 40 to 50L and above</p>
       <h1>Sixty-Day Offer Sprint</h1>
     </div>
     <div class="save-box"><span id="save" role="status" aria-live="polite">Connecting…</span><button type="button" class="btn-quiet" id="save-retry" hidden>Retry</button></div>
@@ -337,14 +337,14 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
           <div class="tablewrap"><table>
             <thead><tr><th>When</th><th>What</th><th>Wave</th></tr></thead>
             <tbody>
-              <tr><td>From 12 Dec</td><td>Applications, referral requests, recruiter calls</td><td>All</td></tr>
-              <tr><td>From 21 Dec</td><td>First real interviews, for practice and a backup offer</td><td>Wave 1</td></tr>
-              <tr><td>28 to 31 Dec</td><td>Send referrals for top targets. Scheduling takes 2 to 3 weeks</td><td>Wave 3</td></tr>
-              <tr><td>From 4 Jan</td><td>Companies that match your band</td><td>Wave 2</td></tr>
-              <tr><td>From 18 Jan</td><td>Top-target interview loops</td><td>Wave 3</td></tr>
+              <tr><td>From 16 Dec</td><td>Applications, referral requests, recruiter calls</td><td>All</td></tr>
+              <tr><td>From 28 Dec</td><td>First real interviews, for practice and a backup offer</td><td>Wave 1</td></tr>
+              <tr><td>4 to 8 Jan</td><td>Send referrals for top targets. Scheduling takes 2 to 3 weeks</td><td>Wave 3</td></tr>
+              <tr><td>From 11 Jan</td><td>Companies that match your band</td><td>Wave 2</td></tr>
+              <tr><td>From 25 Jan</td><td>Top-target interview loops</td><td>Wave 3</td></tr>
             </tbody>
           </table></div>
-          <p>A rejection usually blocks reapplying for 6 to 12 months, so top targets wait until the second half of January. An offer typically takes 4 to 8 weeks from the first call, which is why applications start in week 0. Replies are slow from 24 Dec to 1 Jan, so those days lean on preparation.</p>
+          <p>A rejection usually blocks reapplying for 6 to 12 months, so top targets wait until late January. An offer typically takes 4 to 8 weeks from the first call, which is why applications start in week 0. Replies are slow from 24 Dec to 1 Jan, so those days lean on preparation.</p>
         </section>
 
         <section class="sheet">
@@ -406,7 +406,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
         <section class="sheet">
           <h3>Money and offers</h3>
           <ul class="plain">
-            <li>Decision date: 1 Mar. After it, accept the best offer on the table and keep interviewing from inside a job.</li>
+            <li>Decision date: 8 Mar. After it, accept the best offer on the table and keep interviewing from inside a job.</li>
             <li>Give your last pay honestly. Ask for the range at the level before you name a number.</li>
             <li>You can join immediately. Say so on the first call.</li>
             <li>Tell every recruiter about your other processes. Overlapping offers are your negotiating power.</li>
@@ -506,7 +506,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       </div>
     </section>
   </main>
-  <p class="foot">Sprint: Sat 12 Dec 2026 to Sun 7 Feb 2027 · 58 days · nine weeks · 8 hours a day, six days a week</p>
+  <p class="foot">Sprint: Wed 16 Dec 2026 to Sun 14 Feb 2027 · 61 days · nine weeks · 8 hours a day, six days a week</p>
 </div>
 
 <script>
@@ -548,11 +548,11 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
   /* ---------- the plan (task ids are stable: never reuse or renumber one) ---------- */
   const TRACK = { hunt: "Hunt", code: "Code", design: "Design", lld: "LLD", sys: "Systems", ai: "AI", story: "Stories", check: "Check" };
   const WEEKS = [
-    { s: "2026-12-12", e: "2026-12-13", title: "Set up", tasks: [
+    { s: "2026-12-16", e: "2026-12-20", title: "Set up", tasks: [
       ["w0-resume", "hunt", "Rewrite your resume to 2 pages: impact bullets with numbers, C++ and distributed systems on top"],
       ["w0-linkedin", "hunt", 'Update your LinkedIn headline and About; turn on "Open to work" for recruiters'],
       ["w0-referrals", "hunt", "Message 15 ex-colleagues and batchmates for referrals"],
-      ["w0-apply", "hunt", "Apply to 10 wave 1 companies"],
+      ["w0-apply", "hunt", "Apply to 20 companies: 10 from wave 1 and 10 from wave 2"],
       ["w0-triage", "hunt", "Go through the Companies tab and mark the ones you will not pursue"],
       ["w0-pitch", "story", "Write your 60-second introduction, your answer for the gap and your salary answer"],
       ["w0-warmup", "code", "Warm-up: 8 easy problems in one sitting (LC 217, 242, 167, 704, 21, 104, 226, 70)"],
@@ -560,7 +560,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       ["w0-base-design", "design", "Baseline: design a URL shortener alone for 45 minutes and record it"],
       ["w0-templates", "code", "Set up a practice repo with your templates: heap, trie, union-find, graph traversals"]
     ] },
-    { s: "2026-12-14", e: "2026-12-20", title: "Rebuild the base: arrays to trees", tasks: [
+    { s: "2026-12-21", e: "2026-12-27", title: "Rebuild the base: arrays to trees", tasks: [
       ["w1-code-a", "code", "Arrays and hashing, prefix sums, two pointers, sliding window: 8 problems (include LC 560 and 424)"],
       ["w1-code-b", "code", "Stack, binary search, linked list: 8 problems"],
       ["w1-code-c", "code", "Trees and heaps: 8 problems"],
@@ -574,7 +574,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       ["w1-apply", "hunt", "25 targeted applications (5 a day), referral first"],
       ["w1-recruiter", "hunt", "Take every recruiter call; note the pay range each one quotes"]
     ] },
-    { s: "2026-12-21", e: "2026-12-27", title: "Rebuild the base: graphs and DP", tasks: [
+    { s: "2026-12-28", e: "2027-01-03", title: "Rebuild the base: graphs and DP", tasks: [
       ["w2-code-a", "code", "Graphs: BFS including multi-source (LC 994), DFS, topological sort, union-find, Dijkstra: 10 problems"],
       ["w2-code-b", "code", "Backtracking and tries: 5 problems"],
       ["w2-code-c", "code", "Dynamic programming and greedy: 9 problems"],
@@ -589,8 +589,8 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       ["w2-interviews", "hunt", "First 2 or 3 practice interviews with wave 1 companies"],
       ["w2-log", "hunt", "Start an interview log: write down every question the same day"]
     ] },
-    { s: "2026-12-28", e: "2027-01-03", title: "Depth, and referrals for top targets", tasks: [
-      ["w3-referrals", "hunt", "Send referral requests for wave 3 top targets by Thu 31 Dec"],
+    { s: "2027-01-04", e: "2027-01-10", title: "Depth, and referrals for top targets", tasks: [
+      ["w3-referrals", "hunt", "Send referral requests for wave 3 top targets by Fri 8 Jan"],
       ["w3-code", "code", "3 timed mixed problems a day (18 this week)"],
       ["w3-design-a", "design", "News feed; payments or wallet with idempotency"],
       ["w3-design-b", "design", "Ride matching and location service"],
@@ -602,7 +602,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       ["w3-mocks", "story", "2 mocks: one coding, one design"],
       ["w3-interviews", "hunt", "2 or 3 interviews; 20 applications"]
     ] },
-    { s: "2027-01-04", e: "2027-01-10", title: "Depth, and the readiness check", tasks: [
+    { s: "2027-01-11", e: "2027-01-17", title: "Depth, and the readiness check", tasks: [
       ["w4-wave2", "hunt", "Start wave 2 interviews"],
       ["w4-code", "code", "3 timed mixed problems a day; redo every problem you failed"],
       ["w4-design-a", "design", "Distributed job scheduler; key-value store"],
@@ -611,13 +611,13 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       ["w4-sys", "sys", "Storage: write-ahead log, B-tree vs LSM, isolation levels, saga and outbox"],
       ["w4-ai-a", "ai", "Evals: 50-question test set, retrieval recall, LLM-as-judge with spot checks, a pass or fail gate"],
       ["w4-ai-b", "ai", "Add request batching and a response cache; measure time to first token, tokens per second, p95 latency and recall"],
-      ["w4-ai-c", "ai", "Publish the project on GitHub with a README, a diagram and your numbers by Sun 10 Jan"],
+      ["w4-ai-c", "ai", "Publish the project on GitHub with a README, a diagram and your numbers by Sun 17 Jan"],
       ["w4-mocks", "story", "Rehearse the 8 stories aloud; 2 mocks, one of them LLD or machine coding"],
       ["w4-cp-code", "check", "Readiness check: 2 mediums in 45 minutes, 7 times out of 10"],
       ["w4-cp-design", "check", "Readiness check: a full 45-minute design on your own"],
       ["w4-cp-int", "check", "Readiness check: 6 real interviews done"]
     ] },
-    { s: "2027-01-11", e: "2027-01-17", title: "AI system design week", tasks: [
+    { s: "2027-01-18", e: "2027-01-24", title: "AI system design week", tasks: [
       ["w5-design-a", "design", "AI system design: enterprise RAG search; LLM gateway"],
       ["w5-design-b", "design", "AI system design: model-serving platform; support agent"],
       ["w5-ai", "ai", "Serving basics: batching, KV cache, quantization, GPU memory, autoscaling"],
@@ -627,7 +627,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       ["w5-mocks", "story", "2 mocks: one design, one behavioural"],
       ["w5-schedule", "hunt", "Confirm January interview dates with every wave 3 recruiter"]
     ] },
-    { s: "2027-01-18", e: "2027-01-24", title: "Top-target loops begin", tasks: [
+    { s: "2027-01-25", e: "2027-01-31", title: "Top-target loops begin", tasks: [
       ["w6-loops", "hunt", "Wave 3 loops begin: 3 to 5 interviews this week"],
       ["w6-prep", "hunt", "Before each loop: past questions, the engineering blog, the product"],
       ["w6-design", "design", "2 full timed designs: object storage, and one AI design again"],
@@ -635,7 +635,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       ["w6-ai", "ai", "Write a short post on what you built and measured; link it on your resume and LinkedIn"],
       ["w6-mocks", "story", "Rehearse both project deep dives; 1 mock"]
     ] },
-    { s: "2027-01-25", e: "2027-01-31", title: "Loops and offers", tasks: [
+    { s: "2027-02-01", e: "2027-02-07", title: "Loops and offers", tasks: [
       ["w7-loops", "hunt", "3 to 5 interviews; chase every pending result"],
       ["w7-sync", "hunt", "Tell each recruiter about your other processes so offers land together"],
       ["w7-breakup", "hunt", "Ask for each offer's full breakup in writing: fixed, variable, joining bonus, stock vesting"],
@@ -643,13 +643,13 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
       ["w7-design", "design", "Message queue design, then one repeat design every other day"],
       ["w7-gaps", "story", "Fix the top 3 gaps from your interview log"]
     ] },
-    { s: "2027-02-01", e: "2027-02-07", title: "Close", tasks: [
+    { s: "2027-02-08", e: "2027-02-14", title: "Close", tasks: [
       ["w8-finals", "hunt", "Final rounds; keep 2 processes alive until an offer is signed"],
       ["w8-negotiate", "hunt", "Negotiate with competing offers; take a day before you answer"],
       ["w8-compare", "hunt", "Compare offers on fixed pay and guaranteed first-year cash before stock"],
       ["w8-code", "code", "2 problems a day until the last interview"],
       ["w8-design", "design", "One design every other day"],
-      ["w8-fallback", "hunt", "No in-band offer yet? Line up wave 1 and wave 2 backups before the 1 Mar decision date"]
+      ["w8-fallback", "hunt", "No in-band offer yet? Line up wave 1 and wave 2 backups before the 8 Mar decision date"]
     ] }
   ];
   WEEKS.forEach((w) => { w.ids = w.tasks.map((t) => t[0]); });
@@ -664,22 +664,22 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
     ["18:15", "18:45", "Review", "Redo the day's mistakes; rehearse stories aloud"]
   ];
   const MILES = [
-    ["2026-12-12", "Sprint starts"],
-    ["2026-12-21", "First practice interviews (wave 1)"],
-    ["2026-12-31", "Top-target referrals sent"],
-    ["2027-01-04", "Wave 2 interviews begin"],
-    ["2027-01-10", "Readiness check; AI project on GitHub"],
-    ["2027-01-18", "Top-target loops begin"],
-    ["2027-02-07", "Sprint ends"],
-    ["2027-03-01", "Decision date: take the best offer on the table"]
+    ["2026-12-16", "Sprint starts"],
+    ["2026-12-28", "First practice interviews (wave 1)"],
+    ["2027-01-08", "Top-target referrals sent"],
+    ["2027-01-11", "Wave 2 interviews begin"],
+    ["2027-01-17", "Readiness check; AI project on GitHub"],
+    ["2027-01-25", "Top-target loops begin"],
+    ["2027-02-14", "Sprint ends"],
+    ["2027-03-08", "Decision date: take the best offer on the table"]
   ];
 
   /* ---------- companies ---------- */
   const WAVES = [
-    { k: "w1", short: "Wave 1", title: "Wave 1 · Practice and backup", when: "Apply from 12 Dec. Interview from 21 Dec. Pay varies, so ask the range on the first call." },
-    { k: "w2", short: "Wave 2", title: "Wave 2 · Solid matches", when: "Apply from 12 Dec. Interview from 4 Jan." },
+    { k: "w1", short: "Wave 1", title: "Wave 1 · Practice and backup", when: "Apply from 16 Dec. Interview from 28 Dec. Pay varies, so ask the range on the first call." },
+    { k: "w2", short: "Wave 2", title: "Wave 2 · Solid matches", when: "Apply from 16 Dec. Interview from 11 Jan." },
     { k: "ai", short: "AI-first", title: "Wave 2 · AI-first products", when: "Most AI exposure. Check funding and pay before you invest time." },
-    { k: "w3", short: "Wave 3", title: "Wave 3 · Top targets", when: "Referrals by 31 Dec. Interview loops from 18 Jan." },
+    { k: "w3", short: "Wave 3", title: "Wave 3 · Top targets", when: "Referrals by 8 Jan. Interview loops from 25 Jan." },
     { k: "contract", short: "Contract", title: "Contract or staffing", when: "Bridge income only." },
     { k: "unsorted", short: "Unsorted", title: "Unsorted", when: "Look these up, then give each one a wave." }
   ];
@@ -1270,7 +1270,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-2);vertical-align:t
     { k: "designs", label: "Designs practised", target: DESIGN_IDS.length },
     { k: "questions", label: "Questions you can answer", target: QTARGET },
     { k: "mocks", label: "Mock interviews", target: 10, step: true },
-    { k: "interviews", label: "Real interviews done", step: true, note: "Aim for 6 by 10 Jan" },
+    { k: "interviews", label: "Real interviews done", step: true, note: "Aim for 6 by 17 Jan" },
     { k: "applied", label: "Applied", note: "Referral asked or applied" },
     { k: "live", label: "In process", note: "Recruiter call to final round" },
     { k: "offers", label: "Offers", note: "Offers in hand" }

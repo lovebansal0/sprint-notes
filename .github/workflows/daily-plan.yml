@@ -1,11 +1,12 @@
 name: Daily plan email
 
-# Emails the day's plan at about 06:30 India time. GitHub can start scheduled runs late, so a second
-# run an hour later sends only if the first one didn't (the script checks before sending).
+# Emails the day's plan at about 06:30 India time.
+# GitHub starts scheduled runs late (5 to 6 hours late on 17 and 18 Dec 2026), so a run is asked for every hour.
+# The "wait" job ends an early run at once; one that starts in the last 90 minutes before 06:25 waits for it there.
+# The "send" job sends unless today's email already went (the script checks before sending).
 on:
   schedule:
-    - cron: "55 0 * * *"   # 06:25 IST
-    - cron: "55 1 * * *"   # 07:25 IST, backup
+    - cron: "10 * * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -20,14 +21,25 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: daily-plan
-  cancel-in-progress: false
-
 jobs:
-  send:
+  wait:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 100
+    outputs:
+      go: ${{ steps.clock.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for 06:25 India time
+        id: clock
+        run: python3 scripts/daily_plan.py --wait
+  send:
+    needs: wait
+    if: needs.wait.outputs.go == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:   # one at a time, so the second of two runs sees that the email went
+      group: daily-plan
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - name: Send today's plan

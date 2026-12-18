@@ -18,6 +18,7 @@ import os
 import smtplib
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 from email.message import EmailMessage
@@ -37,6 +38,10 @@ BLOCK_TRACKS = {
     "Review": ["story", "check"],
 }
 MAX_REVISE = 15
+# GitHub starts scheduled runs late, often by hours, so a run is asked for every hour (see daily-plan.yml). One that
+# starts at most this long before the send time waits for it; an earlier one leaves the email to a later run.
+SEND_AT = dt.time(6, 25)  # India time
+WAIT_AT_MOST = dt.timedelta(minutes=90)
 
 
 def say(msg):
@@ -97,6 +102,8 @@ def compose(plan, docs, today):
         if not p.startswith("rev/") or not isinstance(v, dict):
             continue
         rid = p[len("rev/"):]
+        if rid not in checks:
+            continue  # unticked items keep their schedule on the page but are not listed
         try:
             step = int(v.get("step") or 0)
             due = day(v.get("due") or "")
@@ -135,7 +142,7 @@ def compose(plan, docs, today):
     ticked_y = [p[len("checks/"):] for p, v in docs.items() if p.startswith("checks/") and isinstance(v, dict) and ist_date(v.get("at")) == yday]
     plan_y = sum(1 for i in ticked_y if i in task_ids)
     items_y = sum(1 for i in ticked_y if i in items)
-    revised_y = sum(1 for p, v in docs.items() if p.startswith("rev/") and isinstance(v, dict) and v.get("last") == yday.isoformat() and v.get("first") != yday.isoformat())
+    revised_y = sum(1 for p, v in docs.items() if p.startswith("rev/") and p[len("rev/"):] in checks and isinstance(v, dict) and v.get("last") == yday.isoformat() and v.get("first") != yday.isoformat())
 
     subject = "Day %d of %d · %s · %s" % (day_n, total, short(today), (str(len(due_now)) + " to revise") if due_now else "nothing to revise")
     if sunday:
@@ -280,14 +287,70 @@ def send(subject, text, html_body, address, password):
         s.send_message(msg)
 
 
+def wait_seconds(now, run_number=0):
+    """How long a scheduled run starting now waits before sending: 0 from 06:25 on, None when it is too early.
+
+    Runs waiting at the same time wake a minute apart, so the first has recorded its email before the next one looks."""
+    now = now.astimezone(IST)
+    left = (dt.datetime.combine(now.date(), SEND_AT, IST) - now).total_seconds()
+    if left <= 0:
+        return 0
+    if left > WAIT_AT_MOST.total_seconds():
+        return None
+    return int(left) + 1 + run_number % 3 * 60
+
+
+def wait_for_morning():
+    """The first job of a run: tells the second one whether to send (go=yes or go=no)."""
+    go = True
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        now = dt.datetime.now(IST)
+        number = os.environ.get("GITHUB_RUN_NUMBER", "")
+        secs = wait_seconds(now, int(number) if number.isdigit() else 0)
+        if secs is None:
+            say("Too early: a later run sends today's email.")
+            go = False
+        elif secs:
+            try:
+                plan = get_json(SITE + "/plan.json")
+                go = plan["start"] <= now.date().isoformat() <= plan["end"]
+            except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError):
+                pass  # can't tell: wait anyway, the sending job checks again
+            if go:
+                say("Waiting until 06:25 India time.")
+                time.sleep(secs)
+            else:
+                say("No email today: outside the sprint.")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write("go=%s\n" % ("yes" if go else "no"))
+    return 0
+
+
+def record(key, since, mark):
+    """Saves that today's email went, so no later run sends it again. Tries for about a minute and a half."""
+    for pause in (0, 5, 20, 60):
+        time.sleep(pause)
+        try:
+            # The plain format works with every version of the site (the server stamps it with its own time).
+            get_json(SITE + "/api/state", key=key, body={"since": since, "changes": {"meta/email": mark}})
+            return None
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            problem = type(e).__name__
+    return problem
+
+
 def main():
     ap = argparse.ArgumentParser(description="Email the day's plan from the Offer Sprint tracker.")
+    ap.add_argument("--wait", action="store_true", help="Only wait for the send time (the first job on GitHub).")
     ap.add_argument("--date", help="Pretend today is this date (YYYY-MM-DD).")
     ap.add_argument("--plan", help="Read plan.json from this file instead of the site.")
     ap.add_argument("--state", help="Read saved progress from this file (an /api/state answer) instead of the site.")
     ap.add_argument("--out", help="Write the email as HTML to this file and send nothing.")
     ap.add_argument("--force", action="store_true", help="Send even if today's email already went.")
     args = ap.parse_args()
+    if args.wait:
+        return wait_for_morning()
     force = args.force or os.environ.get("FORCE", "").lower() == "true"
     # A test send for another date (PLAN_DATE from the manual run form) is marked [Test], skips the
     # once-a-day check and is not recorded, so it never stops that day's real email.
@@ -370,10 +433,10 @@ def main():
     say("Sent a test plan for another date." if test_date else "Sent today's plan.")
 
     if key and not args.state and not test_date:
-        try:
-            get_json(SITE + "/api/state", key=key, body={"since": state.get("rev", 0), "changes": {"meta/email": {"last": today.isoformat(), "at": dt.datetime.now(dt.timezone.utc).isoformat()}}})
-        except (urllib.error.URLError, OSError, ValueError) as e:
-            say("Sent, but could not record it (%s); the 07:25 run may send it again." % type(e).__name__)
+        mark = {"last": today.isoformat(), "at": dt.datetime.now(dt.timezone.utc).isoformat()}
+        problem = record(key, state.get("rev", 0), mark)
+        if problem:
+            say("Sent, but could not record it (%s); a later run may send it again." % problem)
     return 0
 
 

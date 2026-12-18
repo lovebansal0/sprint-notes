@@ -303,7 +303,7 @@ def wait_seconds(now, run_number=0):
 def wait_for_morning():
     """The first job of a run: tells the second one whether to send (go=yes or go=no)."""
     go = True
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+    if scheduled():
         now = dt.datetime.now(IST)
         number = os.environ.get("GITHUB_RUN_NUMBER", "")
         secs = wait_seconds(now, int(number) if number.isdigit() else 0)
@@ -327,8 +327,19 @@ def wait_for_morning():
     return 0
 
 
+def scheduled():
+    return os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+
+
+def failed(msg):
+    """Says why nothing was sent and fails the run, so GitHub tells the owner. The hourly runs after 09:00 India time try
+    again without failing: two or three notices a day are enough."""
+    say(msg)
+    return 0 if scheduled() and dt.datetime.now(IST).hour >= 9 else 1
+
+
 def record(key, since, mark):
-    """Saves that today's email went, so no later run sends it again. Tries for about a minute and a half."""
+    """Saves the mark that says which day's email went. Tries for about a minute and a half; returns what went wrong."""
     for pause in (0, 5, 20, 60):
         time.sleep(pause)
         try:
@@ -361,6 +372,9 @@ def main():
         except ValueError:
             say("PLAN_DATE must look like 2026-12-18.")
             return 1
+    if scheduled() and dt.datetime.now(IST).time() < SEND_AT:
+        say("Too early: a later run sends today's email.")  # started just before midnight: it is already the next day
+        return 0
     override = args.date or test_date
     today = day(override) if override else dt.datetime.now(IST).date()
     key = os.environ.get("SYNC_KEY", "").strip()
@@ -372,11 +386,9 @@ def main():
         else:
             plan = get_json(SITE + "/plan.json")
     except urllib.error.HTTPError as e:
-        say("Could not read the plan: HTTP %d." % e.code)
-        return 1
+        return failed("Could not read the plan: HTTP %d." % e.code)
     except (urllib.error.URLError, OSError, ValueError) as e:
-        say("Could not read the plan: %s." % type(e).__name__)
-        return 1
+        return failed("Could not read the plan: %s." % type(e).__name__)
     if not plan["start"] <= today.isoformat() <= plan["end"]:
         say("No email: %s is outside the sprint (%s to %s)." % (today.isoformat(), plan["start"], plan["end"]))
         return 0
@@ -387,15 +399,12 @@ def main():
                 state = json.load(f)
         else:
             if not key:
-                say("SYNC_KEY is not set, so saved progress can't be read.")
-                return 1
+                return failed("SYNC_KEY is not set, so saved progress can't be read.")
             state = get_json(SITE + "/api/state?since=0", key=key)
     except urllib.error.HTTPError as e:
-        say("Could not read the site: HTTP %d." % e.code)
-        return 1
+        return failed("Could not read the site: HTTP %d." % e.code)
     except (urllib.error.URLError, OSError, ValueError) as e:
-        say("Could not read the site: %s." % type(e).__name__)
-        return 1
+        return failed("Could not read the site: %s." % type(e).__name__)
 
     docs = {p: d["v"] for p, d in (state.get("docs") or {}).items() if isinstance(d, dict) and isinstance(d.get("v"), dict)}
     sent = docs.get("meta/email") or {}
@@ -420,23 +429,25 @@ def main():
     address = os.environ.get("GMAIL_ADDRESS", "").strip()
     password = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
     if not address or not password:
-        say("GMAIL_ADDRESS or GMAIL_APP_PASSWORD is not set.")
-        return 1
+        return failed("GMAIL_ADDRESS or GMAIL_APP_PASSWORD is not set.")
+
+    # The day is marked as sent first. If the site can't save that, every hourly run would send the email again, so only
+    # the runs that waited for the send time still send it.
+    keep, problem = bool(key) and not args.state and not test_date, None
+    if keep:
+        problem = record(key, state.get("rev", 0), {"last": today.isoformat(), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+        if problem and scheduled() and dt.datetime.now(IST).time() >= dt.time(7, 0):
+            return failed("Not sent: the site could not save that it goes out (%s)." % problem)
     try:
         send(subject, text, html_body, address, password)
-    except smtplib.SMTPAuthenticationError:
-        say("Gmail refused the sign-in. Check the app password.")
-        return 1
     except (smtplib.SMTPException, OSError) as e:
-        say("Could not send: %s." % type(e).__name__)
-        return 1
+        if keep and not problem:
+            record(key, state.get("rev", 0), sent or {"last": ""})  # not sent after all: a later run tries again
+        refused = isinstance(e, smtplib.SMTPAuthenticationError)
+        return failed("Gmail refused the sign-in. Check the app password." if refused else "Could not send: %s." % type(e).__name__)
     say("Sent a test plan for another date." if test_date else "Sent today's plan.")
-
-    if key and not args.state and not test_date:
-        mark = {"last": today.isoformat(), "at": dt.datetime.now(dt.timezone.utc).isoformat()}
-        problem = record(key, state.get("rev", 0), mark)
-        if problem:
-            say("Sent, but could not record it (%s); a later run may send it again." % problem)
+    if problem:
+        say("The site could not save that it went (%s)." % problem)
     return 0
 
 

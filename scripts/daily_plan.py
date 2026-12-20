@@ -38,10 +38,13 @@ BLOCK_TRACKS = {
     "Review": ["story", "check"],
 }
 MAX_REVISE = 15
-# GitHub starts scheduled runs late, often by hours, so a run is asked for every hour (see daily-plan.yml). One that
-# starts at most this long before the send time waits for it; an earlier one leaves the email to a later run.
+# GitHub starts scheduled runs late and skips many, so a run is asked for every hour (see daily-plan.yml). On 20 Dec 2026
+# it started six of the 24 (01:18, 04:28 and 07:22 India time among them): a 90-minute window caught none, and the email
+# went at 07:22. So a run that starts at most this long before the send time waits for it, and an earlier one leaves the
+# email to a later run. A job may run 6 hours: the wait job's timeout in daily-plan.yml must stay above this plus 3
+# minutes. Waiting costs nothing in a public repo, and sending stays one run at a time, so there is still one email.
 SEND_AT = dt.time(6, 25)  # India time
-WAIT_AT_MOST = dt.timedelta(minutes=90)
+WAIT_AT_MOST = dt.timedelta(hours=5, minutes=45)
 
 
 def say(msg):

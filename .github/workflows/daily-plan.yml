@@ -2,7 +2,8 @@ name: Daily plan email
 
 # Emails the day's plan at about 06:30 India time.
 # GitHub starts scheduled runs late (5 to 6 hours late on 17 and 18 Dec 2026), so a run is asked for every hour.
-# The "wait" job ends an early run at once; one that starts in the last 90 minutes before 06:25 waits for it there.
+# The "wait" job ends an early run at once; one that starts from 00:40 (at most 5 h 45 min before 06:25) waits for it
+# there. GitHub ends any job after 6 hours, so its timeout stays under 360 minutes and above the longest wait.
 # The "send" job sends unless today's email already went (the script checks before sending).
 on:
   schedule:
@@ -24,7 +25,7 @@ permissions:
 jobs:
   wait:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 355
     outputs:
       go: ${{ steps.clock.outputs.go }}
     steps:

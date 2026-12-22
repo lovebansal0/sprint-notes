@@ -5,6 +5,8 @@ name: Daily plan email
 # The "wait" job ends an early run at once; one that starts from 00:40 (at most 5 h 45 min before 06:25) waits for it
 # there. GitHub ends any job after 6 hours, so its timeout stays under 360 minutes and above the longest wait.
 # The "send" job sends unless today's email already went (the script checks before sending).
+# GitHub turns off the timer of a public repo after 60 days without a commit. So on a day an email goes, the "keepalive"
+# job adds an empty commit once the last commit is 40 days old. After the last email, the timer goes off by itself.
 on:
   schedule:
     - cron: "10 * * * *"
@@ -38,12 +40,15 @@ jobs:
     if: needs.wait.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    outputs:
+      sent: ${{ steps.mail.outputs.sent }}
     concurrency:   # one at a time, so the second of two runs sees that the email went
       group: daily-plan
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - name: Send today's plan
+        id: mail
         run: python3 scripts/daily_plan.py
         env:
           FORCE: ${{ inputs.force }}
@@ -51,3 +56,24 @@ jobs:
           SYNC_KEY: ${{ secrets.SYNC_KEY }}
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+  keepalive:
+    needs: send
+    if: needs.send.outputs.sent == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}   # the branch as it is now, not as it was when the run started
+      - name: Add an empty commit once the last one is 40 days old
+        run: |
+          age=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          echo "The last commit is $age days old."
+          if [ "$age" -ge 40 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Keep the daily email's timer on"
+            git push origin HEAD
+          fi

@@ -324,10 +324,15 @@ def wait_for_morning():
                 time.sleep(secs)
             else:
                 say("No email today: outside the sprint.")
+    output("go", "yes" if go else "no")
+    return 0
+
+
+def output(name, value):
+    """Hands a value to the run's next job on GitHub."""
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-            f.write("go=%s\n" % ("yes" if go else "no"))
-    return 0
+            f.write("%s=%s\n" % (name, value))
 
 
 def scheduled():
@@ -449,6 +454,8 @@ def main():
         refused = isinstance(e, smtplib.SMTPAuthenticationError)
         return failed("Gmail refused the sign-in. Check the app password." if refused else "Could not send: %s." % type(e).__name__)
     say("Sent a test plan for another date." if test_date else "Sent today's plan.")
+    if not test_date:
+        output("sent", "yes")  # lets the keepalive job run (see the workflow)
     if problem:
         say("The site could not save that it went (%s)." % problem)
     return 0
